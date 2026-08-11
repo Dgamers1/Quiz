@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amostra Platelmintos — Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c1220;
+    --bg-panel: #121a2c;
+    --bg-panel-2: #172236;
+    --ink: #e6eaf3;
+    --ink-dim: #8996ae;
+    --line: #263251;
+    --accent: #5b8dd6;
+    --accent-dim: #2e4a7c;
+    --accent-ink: #0c1220;
+    --correct: #5a9367;
+    --correct-bg: rgba(90,147,103,0.16);
+    --wrong: #c05a44;
+    --wrong-bg: rgba(192,90,68,0.16);
+    --shadow: 0 20px 50px rgba(0,0,0,0.5);
+    --sidebar-w: 340px;
+    color-scheme: dark;
+  }
+  html[data-theme="light"]{
+    --bg: #eef1f7;
+    --bg-panel: #ffffff;
+    --bg-panel-2: #e8edf7;
+    --ink: #16202f;
+    --ink-dim: #5c6a83;
+    --line: #ccd6ea;
+    --accent: #2c4f8c;
+    --accent-dim: #7d9bcb;
+    --accent-ink: #f4f7fc;
+    --correct: #3f7d51;
+    --correct-bg: rgba(63,125,81,0.14);
+    --wrong: #a83e2a;
+    --wrong-bg: rgba(168,62,42,0.13);
+    --shadow: 0 20px 50px rgba(40,60,100,0.14);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 42%),
+      radial-gradient(circle at 88% 92%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 40%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Newsreader', serif;
+    transition: background 0.4s ease, color 0.4s ease, margin-left 0.35s ease;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 18px 60px;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.04em; }
+
+  /* ---- top bar ---- */
+  .topbar{
+    width:100%;
+    max-width:760px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:28px;
+    gap:14px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .brand .dot{ width:6px;height:6px;border-radius:50%;background:var(--accent); }
+
+  .icon-btn-group{ display:flex; gap:10px; }
+  .icon-btn{
+    width:44px;height:44px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--bg-panel);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    position:relative;
+    transition:border-color 0.3s, transform 0.2s;
+  }
+  .icon-btn:hover{ border-color:var(--accent); }
+  #themeToggle:hover{ transform: rotate(20deg); }
+  .icon-btn svg{ width:19px;height:19px; stroke:var(--accent); transition:stroke 0.3s; }
+
+  /* ---- shared card ---- */
+  .stage{
+    width:100%;
+    max-width:760px;
+    transition: max-width 0.3s ease;
+  }
+  .card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    box-shadow:var(--shadow);
+    padding:44px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 20px);
+    opacity:0.55;
+  }
+
+  /* ---- specimen tag ---- */
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    border:1px dashed var(--accent-dim);
+    padding:5px 11px;
+    border-radius:100px;
+    margin-bottom:22px;
+  }
+
+  /* ---- start screen ---- */
+  .start-grid{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .worm{
+    width:120px; height:auto; display:block; margin:6px auto 22px;
+    stroke:var(--accent); fill:none; stroke-width:1.4;
+    opacity:0.9;
+  }
+  h1.title{
+    font-size:34px; font-weight:600; margin:0 0 10px; text-align:center; line-height:1.15;
+  }
+  p.subtitle{
+    text-align:center; color:var(--ink-dim); font-size:16px; margin:0 0 30px; line-height:1.6;
+  }
+  .btn-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  button{ font-family:inherit; }
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:14px 26px;
+    border-radius:4px;
+    border:1px solid var(--line);
+    cursor:pointer;
+    transition: all 0.2s ease;
+    background:transparent;
+    color:var(--ink);
+  }
+  .btn-primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--accent-ink);
+    font-weight:600;
+  }
+  .btn-primary:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+  .btn-secondary:hover{ border-color:var(--wrong); color:var(--wrong); }
+
+  /* ---- progress ---- */
+  .progress-wrap{
+    max-width:760px; width:100%; margin-bottom:6px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .progress-label{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.1em; color:var(--ink-dim); text-transform:uppercase; }
+  .progress-pct{ color:var(--accent); font-weight:600; }
+  .progress-bar{
+    height:5px; width:100%; background:var(--line); border-radius:3px; overflow:hidden; margin:10px 0 10px;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--accent-dim), var(--accent)); width:0%; transition: width 0.45s ease;
+  }
+  .progress-steps{
+    display:flex; gap:6px; margin-bottom:24px;
+  }
+  .progress-step{
+    flex:1; height:4px; border-radius:2px; background:var(--line); transition: background 0.3s ease;
+  }
+  .progress-step.done{ background:var(--accent); }
+  .progress-step.current{ background:var(--accent); opacity:0.5; }
+
+  /* ---- question ---- */
+  .theme-eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--ink-dim); margin-bottom:8px;
+  }
+  .question-text{
+    font-size:23px; line-height:1.4; margin:0 0 26px;
+    font-weight:700;
+    letter-spacing:0.001em;
+    padding-left:16px;
+    border-left:3px solid var(--accent);
+  }
+  .options{ display:flex; flex-direction:column; gap:12px; }
+  .option{
+    text-align:left;
+    border:1px solid var(--line);
+    background:var(--bg-panel-2);
+    color:var(--ink);
+    padding:15px 18px;
+    border-radius:5px;
+    font-size:15.5px;
+    font-weight:500;
+    line-height:1.5;
+    cursor:pointer;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    width:100%;
+  }
+  .option:hover:not(.locked){ border-color:var(--accent); transform:translateX(2px); }
+  .option .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-dim);
+    border:1px solid var(--line);
+    border-radius:50%;
+    width:24px;height:24px;
+    flex:none;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:1px;
+  }
+  .option.correct{ border-color:var(--correct); background:var(--correct-bg); }
+  .option.correct .letter{ border-color:var(--correct); color:var(--correct); }
+  .option.wrong{ border-color:var(--wrong); background:var(--wrong-bg); }
+  .option.wrong .letter{ border-color:var(--wrong); color:var(--wrong); }
+  .option.locked{ cursor:default; }
+  .option.dim{ opacity:0.55; }
+
+  .explain{
+    margin-top:8px;
+    padding:14px 16px;
+    border-radius:5px;
+    font-size:14.5px;
+    line-height:1.55;
+    font-family:'IBM Plex Mono', monospace;
+    display:none;
+  }
+  .explain.show{ display:block; animation: fadein 0.3s ease; }
+  .explain.ok{ background:var(--correct-bg); border:1px solid var(--correct); color:var(--ink); }
+  .explain.bad{ background:var(--wrong-bg); border:1px solid var(--wrong); color:var(--ink); }
+  @keyframes fadein{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);} }
+
+  .next-row{ display:flex; justify-content:flex-end; margin-top:26px; }
+  .next-row .btn{ display:none; }
+  .next-row .btn.show{ display:inline-block; }
+
+  /* ---- results ---- */
+  .score-big{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:56px; font-weight:600; text-align:center; color:var(--accent); margin:6px 0 4px;
+  }
+  .score-sub{ text-align:center; color:var(--ink-dim); margin-bottom:30px; font-size:15px; }
+  .rec-list{ list-style:none; padding:0; margin:0 0 28px; display:flex; flex-direction:column; gap:8px; }
+  .rec-list li{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px; border:1px solid var(--line); border-radius:5px; font-size:14px;
+    background:var(--bg-panel-2);
+  }
+  .rec-list .n{ font-family:'IBM Plex Mono', monospace; color:var(--ink-dim); }
+  .tagcorrect{ color:var(--correct); font-family:'IBM Plex Mono', monospace; font-size:12.5px; }
+  .tagwrong{ color:var(--wrong); font-family:'IBM Plex Mono', monospace; font-size:12.5px; }
+
+  .sources{
+    border-top:1px dashed var(--line);
+    padding-top:20px;
+    margin-top:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    line-height:1.9;
+  }
+  .sources strong{ color:var(--ink); display:block; margin-bottom:8px; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; }
+
+  /* ---- exit quiz button ---- */
+  .exit-row{
+    display:flex; justify-content:flex-end; margin-bottom:10px;
+  }
+  .btn-exit{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    background:none;
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:100px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-exit:hover{ border-color:var(--wrong); color:var(--wrong); }
+  .btn-exit svg{ width:13px;height:13px; }
+
+  /* ---- modal ---- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6);
+    display:none; align-items:center; justify-content:center; z-index:60;
+    padding:20px;
+  }
+  .modal-overlay.show{ display:flex; animation:fadein 0.2s ease; }
+  .modal{
+    background:var(--bg-panel);
+    border:1px solid var(--wrong);
+    border-radius:6px;
+    padding:32px 30px;
+    max-width:380px;
+    text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .modal p{ font-size:19px; margin:0 0 22px; line-height:1.4; font-weight:600; }
+  .modal .btn{ width:100%; }
+
+  .hidden{ display:none !important; }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.45);
+    z-index:40; opacity:0; pointer-events:none; transition:opacity 0.3s ease;
+  }
+  .sidebar-overlay.show{ opacity:1; pointer-events:auto; }
+
+  .sidebar{
+    position:fixed; top:0; left:0; bottom:0; width:min(var(--sidebar-w), 88vw);
+    background:var(--bg-panel);
+    border-right:1px solid var(--line);
+    box-shadow:var(--shadow);
+    z-index:45;
+    transform:translateX(-105%);
+    transition:transform 0.35s ease;
+    display:flex; flex-direction:column;
+  }
+  .sidebar.open{ transform:translateX(0); }
+
+  .sidebar-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 20px 14px;
+    border-bottom:1px solid var(--line);
+    gap:10px;
+  }
+  .sidebar-head .brand{ margin:0; }
+  .sidebar-close{
+    background:none; border:none; cursor:pointer; color:var(--ink-dim);
+    width:32px;height:32px; border-radius:50%; display:flex;align-items:center;justify-content:center;
+    flex:none;
+  }
+  .sidebar-close:hover{ color:var(--wrong); background:var(--wrong-bg); }
+  .sidebar-close svg{ width:16px;height:16px; }
+
+  /* language switch */
+  .lang-switch{
+    display:flex; align-items:center; gap:8px; padding:14px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .lang-switch-label{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim);
+    margin-right:auto;
+  }
+  .lang-pill{
+    display:flex; border:1px solid var(--line); border-radius:100px; overflow:hidden;
+  }
+  .lang-opt{
+    background:none; border:none; cursor:pointer;
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; font-weight:600; letter-spacing:0.04em;
+    padding:6px 14px; color:var(--ink-dim); transition: background 0.2s, color 0.2s;
+  }
+  .lang-opt.active{ background:var(--accent); color:var(--accent-ink); }
+
+  .sidebar-tabs{
+    display:flex; border-bottom:1px solid var(--line);
+  }
+  .sidebar-tab{
+    flex:1; background:none; border:none; cursor:pointer;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--ink-dim); padding:14px 6px; border-bottom:2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .sidebar-tab.active{ color:var(--accent); border-bottom-color:var(--accent); }
+
+  .sidebar-body{ flex:1; overflow-y:auto; padding:20px; }
+  .sidebar-panel{ display:none; }
+  .sidebar-panel.active{ display:block; animation:fadein 0.25s ease; }
+
+  .sidebar-panel h3{ font-size:16px; margin:0 0 6px; font-weight:700; }
+  .sidebar-panel .muted{ color:var(--ink-dim); font-size:13px; line-height:1.6; margin:0 0 16px; }
+
+  .hist-item{
+    border:1px solid var(--line); background:var(--bg-panel-2); border-radius:5px;
+    padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .hist-item .hd{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-dim); }
+  .hist-item .hs{ font-family:'IBM Plex Mono', monospace; font-size:15px; font-weight:600; color:var(--accent); }
+  .hist-empty{
+    text-align:center; color:var(--ink-dim); font-size:13px; padding:26px 10px;
+    border:1px dashed var(--line); border-radius:6px;
+  }
+  .hist-clear{
+    width:100%; margin-top:6px;
+  }
+
+  .src-item{
+    border-left:2px solid var(--accent-dim); padding:4px 0 4px 14px; margin-bottom:14px; font-size:13px; line-height:1.6; color:var(--ink);
+  }
+  .src-item b{ display:block; font-size:12.5px; color:var(--accent); margin-bottom:2px; font-family:'IBM Plex Mono', monospace; letter-spacing:0.03em; }
+
+  .copyright-box{
+    border:1px solid var(--line); background:var(--bg-panel-2); border-radius:6px;
+    padding:16px; font-size:13px; line-height:1.7; color:var(--ink);
+  }
+  .copyright-box p{ margin:0 0 12px; }
+  .copyright-box p:last-child{ margin-bottom:0; }
+
+  /* ---- desktop layout ---- */
+  @media (min-width: 900px){
+    body{ padding:48px 32px 80px; align-items:flex-start; margin-left:0; }
+    body.sidebar-shift{ margin-left:calc(var(--sidebar-w) * 0.14); }
+    .topbar, .stage, .progress-wrap{ margin-left:auto; margin-right:auto; }
+    .card{ padding:56px 64px; }
+    h1.title{ font-size:40px; }
+    .question-text{ font-size:25px; }
+    .start-grid{ flex-direction:row; text-align:left; gap:48px; align-items:center; }
+    .start-grid .worm{ width:190px; margin:0; flex:none; }
+    .start-grid .start-copy{ flex:1; }
+    .start-grid h1.title, .start-grid p.subtitle, .start-grid .tag{ text-align:left; }
+    .start-grid .btn-row{ justify-content:flex-start; }
+    .options{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .explain{ grid-column: 1 / -1; }
+  }
+  @media (min-width:1200px){
+    .stage, .topbar, .progress-wrap{ max-width:860px; }
+  }
+
+  @media (max-width:480px){
+    .card{ padding:32px 22px; }
+    h1.title{ font-size:27px; }
+    .question-text{ font-size:19px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> <span data-i18n="brand">Platelmintos / Estudo</span></div>
+  <div class="icon-btn-group">
+    <button class="icon-btn" id="sidebarToggle" aria-label="Abrir painel" title="Histórico, idioma e fontes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h12"/></svg>
+    </button>
+    <button class="icon-btn" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- START SCREEN -->
+  <section id="screen-start" class="card">
+    <div class="start-grid">
+      <svg class="worm" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,30 C 20,10 40,50 60,30 C 80,10 100,50 120,30 C 140,10 160,50 180,30" />
+        <circle cx="10" cy="30" r="4" fill="var(--accent)" stroke="none"/>
+      </svg>
+      <div class="start-copy">
+        <span class="tag" data-i18n="startTag">Amostra 00 · Introdução</span>
+        <h1 class="title" data-i18n="startTitle">Iniciar Quiz</h1>
+        <p class="subtitle" data-i18n="startSubtitle">8 questões de múltipla escolha sobre o filo Platelmintos,<br>no estilo de vestibulares recentes.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnStart" data-i18n="btnStart">Iniciar</button>
+          <button class="btn btn-secondary" id="btnNoStart" data-i18n="btnNoStart">Não iniciar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ SCREEN -->
+  <section id="screen-quiz" class="hidden">
+    <div class="exit-row">
+      <button class="btn-exit" id="btnExitQuiz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span data-i18n="exitBtn">Sair do quiz</span>
+      </button>
+    </div>
+    <div class="progress-wrap">
+      <span class="progress-label" id="progressLabel">Amostra 01/08</span>
+      <span class="progress-label"><span class="progress-pct" id="progressPct">0%</span> · <span data-i18n="correctLabel">Acertos</span>: <span id="progressScore">0</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-steps" id="progressSteps"></div>
+
+    <div class="card">
+      <div class="theme-eyebrow" id="questionTheme">Tema</div>
+      <p class="question-text" id="questionText">Pergunta</p>
+      <div class="options" id="optionsWrap"></div>
+      <div class="next-row">
+        <button class="btn btn-primary" id="btnNext">Próxima →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section id="screen-results" class="hidden card">
+    <div style="text-align:center;">
+      <span class="tag" data-i18n="resultsTag">Resultado final</span>
+    </div>
+    <h1 class="title" style="font-size:26px;" data-i18n="resultsTitle">Taxa de acerto</h1>
+    <div class="score-big" id="scoreBig">0%</div>
+    <p class="score-sub" id="scoreSub">0 de 8 questões corretas</p>
+
+    <ul class="rec-list" id="recList"></ul>
+
+    <div class="btn-row" style="margin-bottom:24px;">
+      <button class="btn btn-primary" id="btnRestart" data-i18n="btnRestart">Refazer o quiz</button>
+    </div>
+
+    <div class="sources">
+      <strong data-i18n="sourcesTitle">Fonte das questões</strong>
+      <span data-i18n="sourcesBody">Questões elaboradas com base no estilo e nos temas cobrados em vestibulares recentes sobre Platelmintos. Veja a lista completa de fontes e os direitos autorais no menu lateral (ícone superior esquerdo).</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <p data-i18n="modalText">Então por que abriu o site?</p>
+    <button class="btn btn-primary" id="modalOk" data-i18n="modalOk">Entendi, vou iniciar</button>
+  </div>
+</div>
+
+<!-- EXIT CONFIRM MODAL -->
+<div class="modal-overlay" id="exitModalOverlay">
+  <div class="modal">
+    <p data-i18n="exitModalText">Tem certeza que deseja sair? Todo o progresso do quiz será perdido.</p>
+    <div class="btn-row" style="flex-wrap:nowrap;">
+      <button class="btn btn-secondary" id="exitModalCancel" style="flex:1;" data-i18n="exitModalCancel">Cancelar</button>
+      <button class="btn btn-primary" id="exitModalConfirm" style="flex:1; background:var(--wrong); border-color:var(--wrong);" data-i18n="exitModalConfirm">Sair mesmo assim</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <div class="brand"><span class="dot"></span> <span data-i18n="panel">Painel</span></div>
+    <button class="sidebar-close" id="sidebarClose" aria-label="Fechar painel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>
+    </button>
+  </div>
+
+  <div class="lang-switch">
+    <span class="lang-switch-label" data-i18n="langLabel">Idioma</span>
+    <div class="lang-pill">
+      <button class="lang-opt" id="langPt" data-lang="pt">PT-BR</button>
+      <button class="lang-opt" id="langEn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="sidebar-tabs">
+    <button class="sidebar-tab active" data-tab="hist" data-i18n="tabHist">Histórico</button>
+    <button class="sidebar-tab" data-tab="src" data-i18n="tabSrc">Fontes</button>
+    <button class="sidebar-tab" data-tab="copy" data-i18n="tabCopy">Direitos autorais</button>
+  </div>
+  <div class="sidebar-body">
+    <div class="sidebar-panel active" id="panel-hist">
+      <h3 data-i18n="histTitle">Histórico de tentativas</h3>
+      <p class="muted" data-i18n="histDesc">Fica salvo neste navegador. Cada vez que você termina o quiz, um novo registro é adicionado aqui.</p>
+      <div id="histList"></div>
+      <button class="btn btn-secondary hist-clear" id="btnClearHist" data-i18n="histClear">Limpar histórico</button>
+    </div>
+    <div class="sidebar-panel" id="panel-src">
+      <h3 data-i18n="srcTitle">Fontes das questões</h3>
+      <p class="muted" data-i18n="srcDesc">As 8 questões deste quiz foram redigidas com base nos temas e no padrão de cobrança das seguintes provas de vestibular/concurso recentes envolvendo Platelmintos:</p>
+      <div id="srcList"></div>
+    </div>
+    <div class="sidebar-panel" id="panel-copy">
+      <h3 data-i18n="copyTitle">Direitos autorais</h3>
+      <div class="copyright-box" id="copyBox"></div>
+    </div>
+  </div>
+</aside>
+
+<script>
+/* ---------------- I18N ---------------- */
+const I18N = {
+  pt: {
+    brand: "Platelmintos / Estudo",
+    startTag: "Amostra 00 · Introdução",
+    startTitle: "Iniciar Quiz",
+    startSubtitle: "8 questões de múltipla escolha sobre o filo Platelmintos,<br>no estilo de vestibulares recentes.",
+    btnStart: "Iniciar",
+    btnNoStart: "Não iniciar",
+    correctLabel: "Acertos",
+    nextBtn: "Próxima →",
+    lastBtn: "Ver resultado →",
+    resultsTag: "Resultado final",
+    resultsTitle: "Taxa de acerto",
+    scoreSub: (s,t) => `${s} de ${t} questões corretas`,
+    btnRestart: "Refazer o quiz",
+    sourcesTitle: "Fonte das questões",
+    sourcesBody: "Questões elaboradas com base no estilo e nos temas cobrados em vestibulares recentes sobre Platelmintos. Veja a lista completa de fontes e os direitos autorais no menu lateral (ícone superior esquerdo).",
+    modalText: "Então por que abriu o site?",
+    modalOk: "Entendi, vou iniciar",
+    exitBtn: "Sair do quiz",
+    exitModalText: "Tem certeza que deseja sair? Todo o progresso do quiz será perdido.",
+    exitModalCancel: "Cancelar",
+    exitModalConfirm: "Sair mesmo assim",
+    panel: "Painel",
+    langLabel: "Idioma",
+    tabHist: "Histórico",
+    tabSrc: "Fontes",
+    tabCopy: "Direitos autorais",
+    histTitle: "Histórico de tentativas",
+    histDesc: "Fica salvo neste navegador. Cada vez que você termina o quiz, um novo registro é adicionado aqui.",
+    histClear: "Limpar histórico",
+    histEmpty: "Nenhuma tentativa registrada ainda.<br>Complete o quiz para começar seu histórico.",
+    srcTitle: "Fontes das questões",
+    srcDesc: "As 8 questões deste quiz foram redigidas com base nos temas e no padrão de cobrança das seguintes provas de vestibular/concurso recentes envolvendo Platelmintos:",
+    srcList: [
+      ["COMVEST — UNICAMP", "Vestibular, primeira fase, 2021 — ciclo do Schistosoma mansoni."],
+      ["ACAFE — Medicina", "Vestibular de verão, 2024 — esquistossomose e doenças tropicais negligenciadas."],
+      ["UEM", "Concurso Técnico em Laboratório (Zoologia e Ecologia), 2024 — classes do filo Platelmintos."],
+      ["COTEC", "Prefeitura de Montes Claros/MG, 2024 — ciclo e prevenção da esquistossomose."],
+      ["FUVEST-SP", "Vestibular — doenças parasitárias e vetores."],
+      ["PUC-PR e PUC-MG", "Vestibular — profilaxia de malária e esquistossomose; biologia do Schistosoma mansoni."],
+      ["FGV-SP", "Vestibular — hospedeiros do ciclo da esquistossomose."]
+    ],
+    copyTitle: "Direitos autorais",
+    copyBody: [
+      "As provas de vestibular listadas em \"Fontes\" são de autoria das respectivas instituições/bancas organizadoras e protegidas por direitos autorais. Por respeito a essa proteção, este site não reproduz os enunciados originais na íntegra.",
+      "As perguntas exibidas aqui foram reescritas com palavras próprias, cobrindo os mesmos temas e o mesmo padrão de raciocínio das provas citadas — não são cópias literais.",
+      "Se você precisar dos enunciados originais na íntegra para fins de estudo, o caminho correto é consultar diretamente o site oficial da banca (ex: Qconcursos, COMVEST-UNICAMP, ACAFE, FUVEST) ou o material da sua instituição de ensino."
+    ],
+    correctTag: "✓ Correta",
+    wrongTag: "✗ Incorreta",
+    sampleWord: "Amostra"
+  },
+  en: {
+    brand: "Platyhelminthes / Study",
+    startTag: "Sample 00 · Introduction",
+    startTitle: "Start Quiz",
+    startSubtitle: "8 multiple-choice questions about the phylum Platyhelminthes,<br>in the style of recent Brazilian college entrance exams.",
+    btnStart: "Start",
+    btnNoStart: "Don't start",
+    correctLabel: "Correct",
+    nextBtn: "Next →",
+    lastBtn: "See results →",
+    resultsTag: "Final result",
+    resultsTitle: "Accuracy rate",
+    scoreSub: (s,t) => `${s} out of ${t} questions correct`,
+    btnRestart: "Retake quiz",
+    sourcesTitle: "Question sources",
+    sourcesBody: "Questions written based on the style and topics covered in recent Brazilian entrance exams about Platyhelminthes. See the full source list and copyright notice in the side menu (top-left icon).",
+    modalText: "Then why did you open the site?",
+    modalOk: "Got it, I'll start",
+    exitBtn: "Exit quiz",
+    exitModalText: "Are you sure you want to exit? All quiz progress will be lost.",
+    exitModalCancel: "Cancel",
+    exitModalConfirm: "Exit anyway",
+    panel: "Panel",
+    langLabel: "Language",
+    tabHist: "History",
+    tabSrc: "Sources",
+    tabCopy: "Copyright",
+    histTitle: "Attempt history",
+    histDesc: "Saved locally in this browser. Every time you finish the quiz, a new record is added here.",
+    histClear: "Clear history",
+    histEmpty: "No attempts recorded yet.<br>Complete the quiz to start your history.",
+    srcTitle: "Question sources",
+    srcDesc: "The 8 questions in this quiz were written based on the topics and style of the following recent Brazilian entrance/civil-service exams about Platyhelminthes:",
+    srcList: [
+      ["COMVEST — UNICAMP", "Entrance exam, first phase, 2021 — Schistosoma mansoni life cycle."],
+      ["ACAFE — Medicine", "Summer entrance exam, 2024 — schistosomiasis and neglected tropical diseases."],
+      ["UEM", "Lab Technician exam (Zoology and Ecology), 2024 — classes of phylum Platyhelminthes."],
+      ["COTEC", "Montes Claros/MG City Hall, 2024 — schistosomiasis cycle and prevention."],
+      ["FUVEST-SP", "Entrance exam — parasitic diseases and vectors."],
+      ["PUC-PR and PUC-MG", "Entrance exam — malaria/schistosomiasis prophylaxis; Schistosoma mansoni biology."],
+      ["FGV-SP", "Entrance exam — hosts in the schistosomiasis cycle."]
+    ],
+    copyTitle: "Copyright",
+    copyBody: [
+      "The entrance exams listed under \"Sources\" were authored by their respective institutions/exam boards and are protected by copyright. Out of respect for that protection, this site does not reproduce the original wording in full.",
+      "The questions shown here were rewritten in original wording, covering the same topics and reasoning patterns as the cited exams — they are not literal copies.",
+      "If you need the full original wording for study purposes, the correct path is to check the exam board's official website (e.g. Qconcursos, COMVEST-UNICAMP, ACAFE, FUVEST) or your school's own materials."
+    ],
+    correctTag: "✓ Correct",
+    wrongTag: "✗ Incorrect",
+    sampleWord: "Sample"
+  }
+};
+
+let currentLang = localStorage.getItem('platy-lang') || 'pt';
+
+/* ---------------- THEME ---------------- */
+const sunPath = `<circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12h2.5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"></path>`;
+const moonPath = `<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"></path>`;
+const root = document.documentElement;
+const themeIcon = document.getElementById('themeIcon');
+const themeToggle = document.getElementById('themeToggle');
+
+function applyTheme(t){
+  root.setAttribute('data-theme', t);
+  themeIcon.innerHTML = t === 'dark' ? sunPath : moonPath;
+  localStorage.setItem('platy-theme', t);
+}
+applyTheme(localStorage.getItem('platy-theme') || 'dark');
+themeToggle.addEventListener('click', () => {
+  const cur = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(cur);
+});
+
+/* ---------------- MODAL (não iniciar) ---------------- */
+document.getElementById('btnNoStart').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.add('show');
+});
+document.getElementById('modalOk').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.remove('show');
+});
+
+/* ---------------- EXIT QUIZ CONFIRMATION ---------------- */
+const exitModalOverlay = document.getElementById('exitModalOverlay');
+document.getElementById('btnExitQuiz').addEventListener('click', () => {
+  exitModalOverlay.classList.add('show');
+});
+document.getElementById('exitModalCancel').addEventListener('click', () => {
+  exitModalOverlay.classList.remove('show');
+});
+document.getElementById('exitModalConfirm').addEventListener('click', () => {
+  exitModalOverlay.classList.remove('show');
+  current = 0; score = 0; answered = false; userAnswers.length = 0;
+  screenQuiz.classList.add('hidden');
+  screenResults.classList.add('hidden');
+  screenStart.classList.remove('hidden');
+});
+
+/* ---------------- SIDEBAR ---------------- */
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+function openSidebar(){
+  sidebar.classList.add('open');
+  sidebarOverlay.classList.add('show');
+  document.body.classList.add('sidebar-shift');
+  renderHistory();
+}
+function closeSidebar(){
+  sidebar.classList.remove('open');
+  sidebarOverlay.classList.remove('show');
+  document.body.classList.remove('sidebar-shift');
+}
+document.getElementById('sidebarToggle').addEventListener('click', openSidebar);
+document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+document.querySelectorAll('.sidebar-tab').forEach(tabBtn => {
+  tabBtn.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+    tabBtn.classList.add('active');
+    document.getElementById('panel-' + tabBtn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- LANGUAGE SWITCH ---------------- */
+function setLang(lang){
+  currentLang = lang;
+  localStorage.setItem('platy-lang', lang);
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+
+  document.getElementById('langPt').classList.toggle('active', lang === 'pt');
+  document.getElementById('langEn').classList.toggle('active', lang === 'en');
+
+  const t = I18N[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (typeof t[key] === 'string') el.innerHTML = t[key];
+  });
+
+  // sources list
+  const srcList = document.getElementById('srcList');
+  srcList.innerHTML = t.srcList.map(([b,d]) => `<div class="src-item"><b>${b}</b>${d}</div>`).join('');
+
+  // copyright box
+  const copyBox = document.getElementById('copyBox');
+  copyBox.innerHTML = t.copyBody.map(p => `<p>${p}</p>`).join('');
+
+  // dynamic quiz/results text depending on current screen
+  if (!screenQuiz.classList.contains('hidden')){
+    renderQuestion();
+  }
+  if (!screenResults.classList.contains('hidden')){
+    refreshResultsText();
+  }
+  renderHistory();
+}
+document.getElementById('langPt').addEventListener('click', () => setLang('pt'));
+document.getElementById('langEn').addEventListener('click', () => setLang('en'));
+
+/* ---------------- HISTORY ---------------- */
+const HIST_KEY = 'platy-history';
+function getHistory(){
+  try{ return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveAttempt(score, total){
+  const hist = getHistory();
+  hist.unshift({
+    date: new Date().toLocaleString(currentLang === 'pt' ? 'pt-BR' : 'en-US', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }),
+    score, total
+  });
+  localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 50)));
+}
+function renderHistory(){
+  const hist = getHistory();
+  const wrap = document.getElementById('histList');
+  const t = I18N[currentLang];
+  if (hist.length === 0){
+    wrap.innerHTML = `<div class="hist-empty">${t.histEmpty}</div>`;
+    return;
+  }
+  wrap.innerHTML = hist.map((h,i) => {
+    const pct = Math.round((h.score/h.total)*100);
+    return `<div class="hist-item"><span class="hd">#${hist.length - i} · ${h.date}</span><span class="hs">${pct}%</span></div>`;
+  }).join('');
+}
+document.getElementById('btnClearHist').addEventListener('click', () => {
+  localStorage.removeItem(HIST_KEY);
+  renderHistory();
+});
+
+/* ---------------- DATA ---------------- */
+const QUESTIONS = {
+  pt: [
+    {
+      theme: "1 · Definição, classificação e habitat",
+      q: "Sobre o filo Platelmintos, é correto afirmar que",
+      options: [
+        "reúne exclusivamente espécies parasitas de vertebrados, não havendo representantes de vida livre.",
+        "é formado por animais de corpo achatado dorsoventralmente, incluindo espécies de vida livre (em ambientes aquáticos e úmidos) e espécies parasitas de vertebrados e invertebrados.",
+        "agrupa apenas organismos de ambiente marinho profundo, ausentes em água doce ou solo úmido.",
+        "é composto somente por formas microscópicas, sem representantes visíveis a olho nu."
+      ],
+      correct: 1,
+      explain: [
+        "Incorreto: as planárias (classe Turbellaria), por exemplo, são platelmintos de vida livre e não parasitas.",
+        "Correto: o \"corpo achatado\" dá nome ao filo (do grego platys = achatado, helmins = verme), e o grupo reúne tanto vida livre quanto parasitas.",
+        "Incorreto: planárias de água doce e platelmintos de solo úmido são exemplos comuns de vida livre.",
+        "Incorreto: tênias podem atingir vários metros de comprimento, sendo bem visíveis."
+      ]
+    },
+    {
+      theme: "2 · Características gerais",
+      q: "Em relação às características morfológicas gerais dos platelmintos, assinale a alternativa correta.",
+      options: [
+        "Apresentam simetria radial e corpo cilíndrico, sem regiões cefálica e caudal definidas.",
+        "São diblásticos e possuem celoma verdadeiro revestindo os órgãos internos.",
+        "Possuem simetria bilateral, são triblásticos e acelomados, apresentando cefalização, com concentração de estruturas sensoriais na região anterior do corpo.",
+        "Não apresentam tecidos verdadeiros, sendo considerados animais diblásticos e desprovidos de mesoderme."
+      ],
+      correct: 2,
+      explain: [
+        "Incorreto: a simetria radial é típica de cnidários; os platelmintos têm corpo achatado e simetria bilateral.",
+        "Incorreto: são triblásticos (três folhetos embrionários), mas acelomados — não possuem celoma verdadeiro.",
+        "Correto: simetria bilateral, triploblásticos, acelomados e com cefalização (cabeça diferenciada) são características-chave do grupo.",
+        "Incorreto: possuem os três folhetos germinativos (ecto, meso e endoderme), sendo triblásticos."
+      ]
+    },
+    {
+      theme: "3 · Anatomia e sistemas do corpo",
+      q: "Sobre a anatomia dos platelmintos, é correto afirmar que",
+      options: [
+        "o sistema digestório, quando presente, é completo, com boca e ânus em extremidades opostas.",
+        "a troca gasosa ocorre por difusão através do tegumento, já que o grupo não possui sistema respiratório especializado.",
+        "o sistema circulatório é fechado, com coração e vasos sanguíneos bem desenvolvidos.",
+        "o sistema nervoso é do tipo rede nervosa difusa, idêntico ao dos cnidários, sem concentração cefálica de neurônios."
+      ],
+      correct: 1,
+      explain: [
+        "Incorreto: quando existe (como em Turbellaria e Trematoda), o sistema digestório é incompleto, com apenas uma abertura (boca) que também serve de saída dos resíduos.",
+        "Correto: por serem achatados e não terem sistema respiratório próprio, a respiração ocorre por difusão direta pelo tegumento.",
+        "Incorreto: os platelmintos não possuem sistema circulatório; o transporte de substâncias depende da difusão pelo corpo achatado.",
+        "Incorreto: o sistema nervoso é do tipo ganglionar, com gânglios cefálicos (\"cérebro\" rudimentar) e cordões nervosos longitudinais — já há cefalização."
+      ]
+    },
+    {
+      theme: "4 · Reprodução",
+      q: "A respeito da reprodução dos platelmintos, assinale a alternativa correta.",
+      options: [
+        "A maioria das espécies é dioica, sendo o hermafroditismo um fenômeno raro, restrito às tênias.",
+        "Muitas espécies são hermafroditas e podem se reproduzir tanto sexuada quanto assexuadamente, sendo as planárias conhecidas pela alta capacidade de regeneração a partir de fragmentos do corpo.",
+        "A reprodução assexuada é o único mecanismo reprodutivo do grupo, ocorrendo exclusivamente por brotamento externo.",
+        "O desenvolvimento é sempre direto, sem formação de larvas, mesmo nas espécies parasitas."
+      ],
+      correct: 1,
+      explain: [
+        "Incorreto: o hermafroditismo é comum e amplamente distribuído no grupo, não restrito às tênias.",
+        "Correto: o hermafroditismo é frequente, a reprodução assexuada ocorre por fragmentação/regeneração (notável em planárias), e há também reprodução sexuada.",
+        "Incorreto: a reprodução sexuada também é comum, especialmente entre parasitas como tênias e esquistossomos.",
+        "Incorreto: várias espécies parasitas (como o Schistosoma) apresentam desenvolvimento indireto, com estágios larvais como miracídio e cercária."
+      ]
+    },
+    {
+      theme: "5 · Classes dos platelmintos",
+      q: "Sobre as classes do filo Platelmintos, é correto afirmar que",
+      options: [
+        "a classe Turbellaria reúne principalmente espécies de vida livre, como as planárias, enquanto Trematoda e Cestoda agrupam espécies predominantemente parasitas, como os esquistossomos e as tênias, respectivamente.",
+        "a classe Cestoda é formada por platelmintos de vida livre, encontrados em ambientes marinhos e de água doce.",
+        "a classe Trematoda reúne exclusivamente parasitas de plantas, sem estruturas de fixação ao hospedeiro.",
+        "a classe Turbellaria é composta somente por parasitas intestinais de vertebrados, como as tênias."
+      ],
+      correct: 0,
+      explain: [
+        "Correto: Turbellaria = vida livre (planárias); Trematoda = parasitas com ventosas, como o Schistosoma; Cestoda = parasitas intestinais, como as tênias.",
+        "Incorreto: Cestoda reúne exclusivamente parasitas, como as tênias (Taenia solium e Taenia saginata), sem representantes de vida livre.",
+        "Incorreto: Trematoda parasita animais (inclusive o ser humano), possuindo ventosas para fixação; não parasita plantas.",
+        "Incorreto: as tênias pertencem à classe Cestoda, e não à Turbellaria, que é majoritariamente de vida livre."
+      ]
+    },
+    {
+      theme: "6 · Doenças: teníase, cisticercose e esquistossomose",
+      q: "Em relação à teníase, à cisticercose e à esquistossomose, assinale a alternativa correta.",
+      options: [
+        "A cisticercose é adquirida pela ingestão de ovos de Taenia solium presentes em água ou alimentos contaminados, e caracteriza-se pela formação de larvas (cisticercos) em tecidos como o muscular e o nervoso.",
+        "A teníase é transmitida pela penetração ativa de larvas cercárias na pele durante o contato com água doce contaminada.",
+        "Na esquistossomose, o caramujo atua como hospedeiro definitivo, e o ser humano, como hospedeiro intermediário.",
+        "A prevenção da esquistossomose baseia-se, sobretudo, no cozimento adequado da carne suína."
+      ],
+      correct: 0,
+      explain: [
+        "Correto: ao contrário da teníase (ingestão de larvas em carne malcozida), a cisticercose ocorre quando o próprio ser humano ingere ovos do parasita, que se desenvolvem em cisticercos nos tecidos, podendo afetar o sistema nervoso (neurocisticercose).",
+        "Incorreto: essa é a forma de transmissão da esquistossomose, não da teníase, que ocorre pela ingestão de carne bovina/suína malcozida com cisticercos.",
+        "Incorreto: é o inverso — o ser humano é o hospedeiro definitivo (onde o parasita se reproduz sexuadamente) e o caramujo do gênero Biomphalaria é o hospedeiro intermediário.",
+        "Incorreto: essa medida previne a teníase; a esquistossomose é prevenida principalmente com saneamento básico e evitando o contato com água doce contaminada por cercárias."
+      ]
+    },
+    {
+      theme: "7 · Importância ecológica, médica e veterinária",
+      q: "Sobre a importância ecológica e sanitária dos platelmintos, é correto afirmar que",
+      options: [
+        "por serem, em sua totalidade, parasitas, não desempenham papel relevante nos ecossistemas naturais.",
+        "espécies de vida livre atuam como predadoras ou decompositoras em ambientes aquáticos e úmidos, e o conhecimento sobre as espécies parasitas é fundamental para a medicina e a veterinária no diagnóstico, tratamento e prevenção de verminoses.",
+        "o estudo dos platelmintos tem aplicação restrita à agricultura, sem relevância para a saúde humana ou animal.",
+        "todas as espécies do filo são bioindicadoras de ambientes totalmente livres de poluição."
+      ],
+      correct: 1,
+      explain: [
+        "Incorreto: nem todo platelminto é parasita — as espécies de vida livre, como planárias, participam de cadeias alimentares e do equilíbrio de ecossistemas aquáticos.",
+        "Correto: as espécies de vida livre têm papel ecológico como predadoras/decompositoras, e o estudo dos parasitas (tênias, esquistossomos) é essencial para saúde pública e veterinária.",
+        "Incorreto: doenças como teníase e esquistossomose têm forte impacto na saúde pública, tornando o estudo do grupo essencial para a medicina.",
+        "Incorreto: a presença de planárias pode indicar boa qualidade da água, mas isso não se aplica a todo o filo, que inclui inúmeras espécies parasitas."
+      ]
+    },
+    {
+      theme: "8 · Curiosidades e comparação com outros filos",
+      q: "Comparando os platelmintos a outros filos de invertebrados, é correto afirmar que",
+      options: [
+        "diferentemente dos nematódeos (vermes cilíndricos, pseudocelomados e com tubo digestório completo), os platelmintos são acelomados e, quando apresentam sistema digestório, este é incompleto, com uma única abertura.",
+        "assim como os anelídeos, os platelmintos possuem corpo segmentado (metameria) e celoma verdadeiro.",
+        "ao contrário dos poríferos, os platelmintos não apresentam tecidos verdadeiros nem simetria definida.",
+        "platelmintos e cnidários compartilham a mesma condição corporal, sendo ambos triblásticos e celomados."
+      ],
+      correct: 0,
+      explain: [
+        "Correto: essa é uma diferença clássica cobrada em vestibulares — nematódeos são pseudocelomados com tubo digestório completo (boca e ânus), enquanto platelmintos são acelomados e, quando têm digestório, ele é incompleto.",
+        "Incorreto: a metameria e o celoma verdadeiro são características dos anelídeos (como a minhoca), não dos platelmintos, que são acelomados e não segmentados.",
+        "Incorreto: é justamente o oposto — os platelmintos possuem tecidos verdadeiros e simetria bilateral bem definida, diferentemente dos poríferos (esponjas), que não têm tecidos verdadeiros.",
+        "Incorreto: os cnidários são diblásticos (dois folhetos embrionários) e acelomados de forma distinta; os platelmintos são triblásticos. Nenhum dos dois grupos é celomado."
+      ]
+    }
+  ],
+  en: [
+    {
+      theme: "1 · Definition, classification and habitat",
+      q: "About the phylum Platyhelminthes, it is correct to state that",
+      options: [
+        "it includes exclusively parasitic species of vertebrates, with no free-living representatives.",
+        "it is made up of dorsoventrally flattened animals, including free-living species (in aquatic and moist environments) and species that parasitize vertebrates and invertebrates.",
+        "it only includes deep-sea marine organisms, absent from freshwater or moist soil.",
+        "it is made up solely of microscopic forms, with no representatives visible to the naked eye."
+      ],
+      correct: 1,
+      explain: [
+        "Incorrect: planarians (class Turbellaria), for example, are free-living flatworms, not parasites.",
+        "Correct: the \"flattened body\" gives the phylum its name (from Greek platys = flat, helmins = worm), and the group includes both free-living and parasitic forms.",
+        "Incorrect: freshwater planarians and moist-soil flatworms are common examples of free-living species.",
+        "Incorrect: tapeworms can reach several meters in length and are clearly visible."
+      ]
+    },
+    {
+      theme: "2 · General characteristics",
+      q: "Regarding the general morphological characteristics of flatworms, mark the correct alternative.",
+      options: [
+        "They show radial symmetry and a cylindrical body, with no defined head or tail regions.",
+        "They are diploblastic and possess a true coelom lining their internal organs.",
+        "They show bilateral symmetry, are triploblastic and acoelomate, and display cephalization, with sensory structures concentrated at the front of the body.",
+        "They lack true tissues and are considered diploblastic animals with no mesoderm."
+      ],
+      correct: 2,
+      explain: [
+        "Incorrect: radial symmetry is typical of cnidarians; flatworms have a flattened body and bilateral symmetry.",
+        "Incorrect: they are triploblastic (three germ layers), but acoelomate — they lack a true coelom.",
+        "Correct: bilateral symmetry, being triploblastic, acoelomate, and cephalization (a defined head) are key features of the group.",
+        "Incorrect: they have all three germ layers (ecto-, meso- and endoderm), making them triploblastic."
+      ]
+    },
+    {
+      theme: "3 · Anatomy and body systems",
+      q: "About flatworm anatomy, it is correct to state that",
+      options: [
+        "the digestive system, when present, is complete, with mouth and anus at opposite ends.",
+        "gas exchange occurs by diffusion across the body wall, since the group lacks a specialized respiratory system.",
+        "the circulatory system is closed, with a well-developed heart and blood vessels.",
+        "the nervous system is a diffuse nerve net, identical to that of cnidarians, with no cephalic concentration of neurons."
+      ],
+      correct: 1,
+      explain: [
+        "Incorrect: when present (as in Turbellaria and Trematoda), the digestive system is incomplete, with a single opening (mouth) that also serves as the waste exit.",
+        "Correct: since flatworms are flattened and lack a dedicated respiratory system, gas exchange happens by direct diffusion through the body surface.",
+        "Incorrect: flatworms have no circulatory system; substance transport relies on diffusion through the flattened body.",
+        "Incorrect: the nervous system is ganglionic, with cephalic ganglia (a rudimentary \"brain\") and longitudinal nerve cords — cephalization is already present."
+      ]
+    },
+    {
+      theme: "4 · Reproduction",
+      q: "Regarding flatworm reproduction, mark the correct alternative.",
+      options: [
+        "Most species are dioecious, with hermaphroditism being rare and restricted to tapeworms.",
+        "Many species are hermaphroditic and can reproduce both sexually and asexually, with planarians well known for their strong capacity to regenerate from body fragments.",
+        "Asexual reproduction is the group's only reproductive mechanism, occurring exclusively through external budding.",
+        "Development is always direct, with no larval stages, even in parasitic species."
+      ],
+      correct: 1,
+      explain: [
+        "Incorrect: hermaphroditism is common and widespread across the group, not restricted to tapeworms.",
+        "Correct: hermaphroditism is frequent, asexual reproduction occurs via fragmentation/regeneration (notable in planarians), and sexual reproduction also occurs.",
+        "Incorrect: sexual reproduction is also common, especially among parasites such as tapeworms and schistosomes.",
+        "Incorrect: several parasitic species (such as Schistosoma) show indirect development, with larval stages like miracidium and cercaria."
+      ]
+    },
+    {
+      theme: "5 · Classes of flatworms",
+      q: "About the classes of phylum Platyhelminthes, it is correct to state that",
+      options: [
+        "class Turbellaria mainly comprises free-living species, such as planarians, while Trematoda and Cestoda mainly comprise parasitic species, such as blood flukes and tapeworms, respectively.",
+        "class Cestoda is made up of free-living flatworms found in marine and freshwater environments.",
+        "class Trematoda comprises exclusively plant parasites, with no attachment structures for a host.",
+        "class Turbellaria consists solely of intestinal parasites of vertebrates, such as tapeworms."
+      ],
+      correct: 0,
+      explain: [
+        "Correct: Turbellaria = free-living (planarians); Trematoda = parasites with suckers, such as Schistosoma; Cestoda = intestinal parasites, such as tapeworms.",
+        "Incorrect: Cestoda comprises exclusively parasites, such as tapeworms (Taenia solium and Taenia saginata), with no free-living representatives.",
+        "Incorrect: Trematoda parasitizes animals (including humans) and has suckers for attachment; it does not parasitize plants.",
+        "Incorrect: tapeworms belong to class Cestoda, not Turbellaria, which is mostly free-living."
+      ]
+    },
+    {
+      theme: "6 · Diseases: taeniasis, cysticercosis and schistosomiasis",
+      q: "Regarding taeniasis, cysticercosis and schistosomiasis, mark the correct alternative.",
+      options: [
+        "Cysticercosis is acquired by ingesting Taenia solium eggs present in contaminated water or food, and is characterized by the formation of larvae (cysticerci) in tissues such as muscle and nervous tissue.",
+        "Taeniasis is transmitted by cercarial larvae actively penetrating the skin during contact with contaminated fresh water.",
+        "In schistosomiasis, the snail acts as the definitive host, and humans as the intermediate host.",
+        "Prevention of schistosomiasis relies mainly on properly cooking pork."
+      ],
+      correct: 0,
+      explain: [
+        "Correct: unlike taeniasis (ingesting larvae in undercooked meat), cysticercosis occurs when a person ingests the parasite's eggs directly, which develop into cysticerci in tissues, potentially affecting the nervous system (neurocysticercosis).",
+        "Incorrect: that is the transmission route for schistosomiasis, not taeniasis, which occurs through ingesting undercooked beef/pork containing cysticerci.",
+        "Incorrect: it's the reverse — humans are the definitive host (where the parasite reproduces sexually) and the Biomphalaria snail is the intermediate host.",
+        "Incorrect: that measure prevents taeniasis; schistosomiasis is prevented mainly through sanitation and avoiding contact with fresh water contaminated with cercariae."
+      ]
+    },
+    {
+      theme: "7 · Ecological, medical and veterinary importance",
+      q: "About the ecological and health-related importance of flatworms, it is correct to state that",
+      options: [
+        "since they are entirely parasitic, they play no relevant role in natural ecosystems.",
+        "free-living species act as predators or decomposers in aquatic and moist environments, and knowledge of parasitic species is essential for medicine and veterinary science in diagnosing, treating and preventing worm infections.",
+        "the study of flatworms has applications restricted to agriculture, with no relevance to human or animal health.",
+        "all species in the phylum are bioindicators of environments completely free of pollution."
+      ],
+      correct: 1,
+      explain: [
+        "Incorrect: not every flatworm is a parasite — free-living species, such as planarians, take part in food chains and the balance of aquatic ecosystems.",
+        "Correct: free-living species play an ecological role as predators/decomposers, and studying parasitic species (tapeworms, schistosomes) is essential for public health and veterinary science.",
+        "Incorrect: diseases such as taeniasis and schistosomiasis have a major public health impact, making the study of the group essential to medicine.",
+        "Incorrect: the presence of planarians can indicate good water quality, but this doesn't apply to the whole phylum, which includes many parasitic species."
+      ]
+    },
+    {
+      theme: "8 · Fun facts and comparison with other phyla",
+      q: "Comparing flatworms to other invertebrate phyla, it is correct to state that",
+      options: [
+        "unlike nematodes (roundworms, pseudocoelomate, with a complete digestive tract), flatworms are acoelomate and, when they have a digestive system, it is incomplete, with a single opening.",
+        "like annelids, flatworms have a segmented body (metamerism) and a true coelom.",
+        "unlike sponges, flatworms lack true tissues and defined symmetry.",
+        "flatworms and cnidarians share the same body plan, both being triploblastic and coelomate."
+      ],
+      correct: 0,
+      explain: [
+        "Correct: this is a classic distinction tested in entrance exams — nematodes are pseudocoelomate with a complete digestive tract (mouth and anus), while flatworms are acoelomate and, when present, their digestive system is incomplete.",
+        "Incorrect: metamerism and a true coelom are features of annelids (such as earthworms), not flatworms, which are acoelomate and unsegmented.",
+        "Incorrect: it's actually the opposite — flatworms have true tissues and well-defined bilateral symmetry, unlike sponges, which lack true tissues.",
+        "Incorrect: cnidarians are diploblastic (two germ layers) and acoelomate in a different way; flatworms are triploblastic. Neither group is coelomate."
+      ]
+    }
+  ]
+};
+
+/* ---------------- STATE ---------------- */
+let current = 0;
+let score = 0;
+let answered = false;
+const userAnswers = [];
+
+/* ---------------- ELEMENTS ---------------- */
+const screenStart = document.getElementById('screen-start');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResults = document.getElementById('screen-results');
+const progressLabel = document.getElementById('progressLabel');
+const progressScore = document.getElementById('progressScore');
+const progressPct = document.getElementById('progressPct');
+const progressFill = document.getElementById('progressFill');
+const progressSteps = document.getElementById('progressSteps');
+const questionTheme = document.getElementById('questionTheme');
+const questionText = document.getElementById('questionText');
+const optionsWrap = document.getElementById('optionsWrap');
+const btnNext = document.getElementById('btnNext');
+
+document.getElementById('btnStart').addEventListener('click', startQuiz);
+document.getElementById('btnRestart').addEventListener('click', () => {
+  current = 0; score = 0; answered = false; userAnswers.length = 0;
+  screenResults.classList.add('hidden');
+  startQuiz();
+});
+btnNext.addEventListener('click', () => {
+  current++;
+  const list = QUESTIONS[currentLang];
+  if (current < list.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function buildSteps(){
+  progressSteps.innerHTML = '';
+  QUESTIONS[currentLang].forEach(() => {
+    const d = document.createElement('div');
+    d.className = 'progress-step';
+    progressSteps.appendChild(d);
+  });
+}
+
+function updateSteps(){
+  [...progressSteps.children].forEach((el, i) => {
+    el.classList.remove('done','current');
+    if (i < current) el.classList.add('done');
+    else if (i === current) el.classList.add('current');
+  });
+}
+
+function startQuiz(){
+  screenStart.classList.add('hidden');
+  screenResults.classList.add('hidden');
+  screenQuiz.classList.remove('hidden');
+  buildSteps();
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const list = QUESTIONS[currentLang];
+  const item = list[current];
+  const t = I18N[currentLang];
+  progressLabel.textContent = `${t.sampleWord} ${String(current+1).padStart(2,'0')}/0${list.length}`;
+  progressScore.textContent = score;
+  const pctDone = Math.round((current/list.length)*100);
+  progressPct.textContent = `${pctDone}%`;
+  progressFill.style.width = `${pctDone}%`;
+  updateSteps();
+  questionTheme.textContent = item.theme;
+  questionText.textContent = item.q;
+
+  optionsWrap.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  item.options.forEach((optText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[idx]}</span><span>${optText}</span>`;
+
+    const explainBox = document.createElement('div');
+    explainBox.className = 'explain';
+    explainBox.textContent = item.explain[idx];
+
+    btn.addEventListener('click', () => selectOption(idx));
+
+    const wrapper = document.createElement('div');
+    wrapper.appendChild(btn);
+    wrapper.appendChild(explainBox);
+    wrapper.dataset.idx = idx;
+    optionsWrap.appendChild(wrapper);
+  });
+
+  btnNext.classList.remove('show');
+  btnNext.textContent = current === list.length - 1 ? t.lastBtn : t.nextBtn;
+}
+
+function selectOption(idx){
+  if (answered) return;
+  answered = true;
+  const item = QUESTIONS[currentLang][current];
+  const t = I18N[currentLang];
+  const isCorrect = idx === item.correct;
+  if (isCorrect) score++;
+  userAnswers.push(isCorrect);
+
+  [...optionsWrap.children].forEach((wrapper) => {
+    const i = Number(wrapper.dataset.idx);
+    const optBtn = wrapper.querySelector('.option');
+    const explainBox = wrapper.querySelector('.explain');
+    optBtn.classList.add('locked');
+
+    if (i === item.correct){
+      optBtn.classList.add('correct');
+      explainBox.classList.add('show','ok');
+    } else if (i === idx){
+      optBtn.classList.add('wrong');
+      explainBox.classList.add('show','bad');
+    } else {
+      optBtn.classList.add('dim');
+    }
+  });
+
+  progressScore.textContent = score;
+  btnNext.classList.add('show');
+  btnNext.textContent = current === QUESTIONS[currentLang].length - 1 ? t.lastBtn : t.nextBtn;
+}
+
+function refreshResultsText(){
+  const list = QUESTIONS[currentLang];
+  const t = I18N[currentLang];
+  const pct = Math.round((score / list.length) * 100);
+  document.getElementById('scoreBig').textContent = `${pct}%`;
+  document.getElementById('scoreSub').textContent = t.scoreSub(score, list.length);
+
+  const recList = document.getElementById('recList');
+  recList.innerHTML = '';
+  list.forEach((item, i) => {
+    const li = document.createElement('li');
+    const ok = userAnswers[i];
+    li.innerHTML = `<span class="n">${t.sampleWord} ${String(i+1).padStart(2,'0')} — ${item.theme.split('·')[1].trim()}</span><span class="${ok ? 'tagcorrect':'tagwrong'}">${ok ? t.correctTag : t.wrongTag}</span>`;
+    recList.appendChild(li);
+  });
+}
+
+function showResults(){
+  screenQuiz.classList.add('hidden');
+  screenResults.classList.remove('hidden');
+  progressFill.style.width = '100%';
+  updateSteps();
+
+  saveAttempt(score, QUESTIONS[currentLang].length);
+  refreshResultsText();
+  renderHistory();
+}
+
+setLang(currentLang);
+</script>
+</body>
+</html>
