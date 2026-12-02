@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barbearia Exemplo — agende seu horário</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700&display=swap">
+<style>
+:root{--bg:#FAFAF9;--surface:#FFFFFF;--fg:#18181B;--muted:#57534E;--primary:#18181B;--on-primary:#FFFFFF;--accent:#D99A2B;--border:#E7E5E4;--field:#78716C;--ok:#15803D;--warn:#B45309;--bad:#B91C1C;--soft:#F5F5F4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F0F11;--surface:#1A1A1E;--fg:#FAFAF9;--muted:#A8A29E;--primary:#E8AE45;--on-primary:#18181B;--accent:#E8AE45;--border:#2E2E33;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--soft:#232328}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F0F11;--surface:#1A1A1E;--fg:#FAFAF9;--muted:#A8A29E;--primary:#E8AE45;--on-primary:#18181B;--accent:#E8AE45;--border:#2E2E33;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--soft:#232328}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/24px Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0}
+h1{font:700 26px/32px Sora,sans-serif}h2{font:600 19px/26px Sora,sans-serif}h3{font:600 16px/22px Sora,sans-serif}
+button,select{font:600 14px/20px Inter,sans-serif;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);border-inline:1px solid var(--border)}
+.app.wide{max-width:960px}
+.pole{height:8px;background:repeating-linear-gradient(135deg,var(--accent) 0 10px,var(--primary) 10px 20px)}
+.top{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.top b{font:600 15px/20px Sora,sans-serif;flex:1}
+.top button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--field);background:none}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.muted{color:var(--muted)}.price,.time{font-variant-numeric:tabular-nums}
+.btn{min-height:48px;border:0;border-radius:8px;background:var(--primary);color:var(--on-primary);padding:0 16px;width:100%}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--field)}
+.btn.sm{min-height:44px;width:auto}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{min-height:44px;border:0;background:none;text-decoration:underline;color:var(--fg);font-weight:600}
+.back{min-height:44px;align-self:flex-start;border:0;background:none;padding:0;color:var(--fg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.opt{display:flex;gap:12px;align-items:center;min-height:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--field);background:var(--surface);text-align:left;width:100%}
+.opt[aria-pressed=true]{border:2px solid var(--accent);background:var(--soft)}
+.opt .grow{flex:1;display:flex;flex-direction:column}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{min-height:44px;min-width:64px;padding:0 14px;border-radius:12px;border:1px solid var(--field);background:var(--surface);flex:none}
+.chip[aria-pressed=true]{background:var(--accent);color:#18181B;border-color:var(--fg)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{min-height:44px;border-radius:8px;border:1px solid var(--field);background:var(--surface)}
+.slot[aria-pressed=true]{background:var(--accent);color:#18181B;border:2px solid var(--fg)}
+.slot[disabled]{text-decoration:line-through;color:var(--muted);border-style:dashed;cursor:not-allowed}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600}
+input,select{height:48px;border:1px solid var(--field);border-radius:8px;padding:0 12px;font:400 16px Inter,sans-serif;background:var(--surface);color:var(--fg)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--primary)}
+nav.bar{position:sticky;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:64px;background:var(--surface);border-top:1px solid var(--border)}
+nav.bar button{border:0;background:none;color:var(--muted);border-top:3px solid transparent;font-weight:400;font-size:12px}
+nav.bar button[aria-current=page]{color:var(--fg);font-weight:600;border-top-color:var(--accent)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font:600 12px/18px Inter,sans-serif;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{padding:12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:14px;line-height:20px}
+.banner{padding:12px;border-radius:12px;border:2px solid var(--accent);background:var(--surface);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpis .card{text-align:center;padding:10px 4px}.kpis b{font:700 22px/28px Sora,sans-serif}
+.qr{display:grid;grid-template-columns:repeat(13,1fr);width:208px;height:208px;margin:0 auto;border:8px solid #fff;background:#fff}
+.qr i{background:#fff}.qr i.k{background:#18181B}
+.hero{background:var(--primary);color:var(--on-primary);border-radius:12px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.hero .btn{background:var(--accent);color:#18181B}
+.welcome{justify-content:center;min-height:70dvh}
+.demo{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="app"><div class="pole" aria-hidden="true"></div><div id="top"></div><main id="v" aria-live="polite"></main><nav class="bar" id="nav" aria-label="Navegação principal"></nav></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
+const SV=[{n:"Corte",p:30,d:"40 min"},{n:"Barba",p:25,d:"30 min"},{n:"Corte e barba",p:50,d:"60 min"}];
+const PR=[{n:"Qualquer profissional",i:"Sem preferência"},{n:"Barbeiro 1",i:"★ 4,9 · 38 avaliações",id:1},{n:"Barbeiro 2",i:"★ 4,6 · 21 avaliações",id:2}];
+const PL={on:true,p:50,u:3};
+const POLI={prazo:"2 horas",reemb:"100%",falta:"Sem reembolso"};
+const pol=()=>`Cancelamento até ${POLI.prazo} antes: reembolso de ${POLI.reemb}. Depois disso, sem reembolso. Em caso de falta: ${POLI.falta.toLowerCase()}. Seus direitos previstos em lei continuam valendo.`;
+const STAFF={"dono@barbeariaexemplo.com":{pw:"dono123",role:"dono",n:"Dono"},"barbeiro1@barbeariaexemplo.com":{pw:"barbeiro123",role:"barbeiro",b:1,n:"Barbeiro 1"},"barbeiro2@barbeariaexemplo.com":{pw:"barbeiro123",role:"barbeiro",b:2,n:"Barbeiro 2"}};
+const ACC={};
+const days=(()=>{const o=[],n=new Date();for(let i=0;o.length<6;i++){const d=new Date(n);d.setDate(n.getDate()+i);if(d.getDay()===0)continue;const w=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][d.getDay()];o.push({lab:o.length===0?"Hoje":o.length===1?"Amanhã":w,dt:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")})}return o})();
+const TIMES=[];for(let m=540;m<=1050;m+=30)TIMES.push(String(m/60|0).padStart(2,"0")+":"+(m%60?"30":"00"));
+let uid=1;const mk=(b,d,t,who,svc,pay,val,st,key)=>({id:uid++,b,d,t,who,svc,pay,val,st,key});
+const B=[mk(1,days[0].dt,"09:00","Cliente 1","Corte","Pix",30,"Concluído"),mk(1,days[0].dt,"10:00","Cliente 2","Corte","Crédito do plano",0,"Confirmado"),mk(2,days[0].dt,"14:00","Cliente 3","Barba","Cartão",25,"Confirmado"),mk(2,days[0].dt,"16:30","Cliente 4","Corte e barba","Pix",50,"Confirmado"),mk(2,days[0].dt,"12:00","","","",0,"Bloqueado"),mk(2,days[0].dt,"12:30","","","",0,"Bloqueado"),mk(1,days[1].dt,"11:00","Cliente 5","Corte","Pix",30,"Confirmado")];
+const S={role:null,user:null,scr:"welcome",svc:0,pro:0,day:0,time:null,met:"pix",hold:0,msg:"",err:"",open:null,fone:"",ftab:"Todos",last:null};
+let tick=null;
+const dayTxt=()=>days[S.day].lab+", "+days[S.day].dt;
+const busy=(b,d,t)=>B.some(x=>x.d===d&&x.t===t&&x.b===b&&x.st!=="Cancelado");
+const past=(d,t)=>{if(d!==days[0].dt)return false;const n=new Date(),[h,m]=t.split(":");return h*60+ +m<=n.getHours()*60+n.getMinutes()};
+const free=(pro,d,t)=>!past(d,t)&&(pro===0?PR.slice(1).some(p=>!busy(p.id,d,t)):!busy(pro,d,t));
+const act=r=>r.st!=="Cancelado"&&r.st!=="Bloqueado";
+const stTag=s=>({Confirmado:'<span class="tag warn">Confirmado</span>',"Concluído":'<span class="tag ok">✓ Concluído</span>',Falta:'<span class="tag bad">✕ Falta</span>',Cancelado:'<span class="tag bad">Cancelado</span>',Bloqueado:'<span class="tag muted">Bloqueado</span>'}[s]);
+const msg=()=>S.msg?`<div class="banner">${S.msg}</div>`:"";
+function go(s,o){clearInterval(tick);Object.assign(S,{scr:s,msg:"",err:"",open:null},o||{});const hs=["pagar","pix"].includes(s);if(hs){if(!S.hold)S.hold=600;tick=setInterval(()=>{S.hold--;const e=$("#hold");if(e)e.textContent=Math.floor(S.hold/60)+":"+String(S.hold%60).padStart(2,"0");if(S.hold<=0){clearInterval(tick);S.hold=0;S.time=null;go("horario",{msg:"O tempo da reserva acabou. Escolha um horário de novo."})}},1000)}else if(s!=="entrar")S.hold=0;render();window.scrollTo(0,0)}
+function login(role,user,scr){Object.assign(S,{role,user,svc:0,pro:0,day:0,time:null,hold:0,met:"pix"});go(scr)}
+const back=to=>`<button class="back" data-go="${to}">‹ Voltar</button>`;
+const hold=()=>`<span class="muted">Horário reservado para você: <b class="time" id="hold">${Math.floor(S.hold/60)}:${String(S.hold%60).padStart(2,"0")}</b></span>`;
+function confirmar(pay,val,cr){const d=days[S.day].dt;let b=S.pro;if(!b)b=PR.slice(1).find(p=>!busy(p.id,d,S.time)).id;if(cr)S.user.credits--;const r=mk(b,d,S.time,S.user.nome,SV[S.svc].n,pay,val,"Confirmado",S.user.key);r.cr=cr;r.day=dayTxt();S.hold=0;go("ok",{last:r});B.push(r)}
+const slotRows=b=>{const d=days[0].dt;return TIMES.map(t=>{const x=B.find(r=>r.d===d&&r.t===t&&r.b===b&&r.st!=="Cancelado"),k=b+t,o=S.open===k;
+if(!x)return `<div class="card" style="border-style:dashed"><button class="opt" style="border:0;padding:0;min-height:44px;background:none" data-open="${k}"><span class="grow"><b class="time">${t}</b></span><span class="muted">Livre</span></button>${o?`<div class="row" style="gap:8px"><button class="btn sm" style="flex:1" data-enc="${b}|${t}">Novo encaixe</button><button class="btn sm ghost" style="flex:1" data-blk="${b}|${t}">Bloquear</button></div>`:""}</div>`;
+return `<div class="card"><button class="opt" style="border:0;padding:0;min-height:44px;background:none" data-open="${k}"><span class="grow"><b><span class="time">${t}</span>${x.who?" · "+esc(x.who):""}</b><span class="muted">${x.st==="Bloqueado"?"Horário bloqueado":x.svc+" · "+x.pay}</span></span>${stTag(x.st)}</button>${o?rowActs(x):""}</div>`}).join("")};
+const rowActs=x=>x.st==="Confirmado"?`<div class="row" style="gap:8px"><button class="btn sm" style="flex:1" data-fin="${x.id}|Concluído">Concluir</button><button class="btn sm ghost" style="flex:1" data-fin="${x.id}|Falta">Registrar falta</button></div>`:x.st==="Bloqueado"?`<button class="btn sm ghost" data-fin="${x.id}|del">Desbloquear</button>`:`<button class="btn sm ghost" data-fin="${x.id}|Confirmado">Desfazer</button>`;
+const V={
+welcome:()=>`<div class="welcome" style="display:flex;flex-direction:column;gap:14px"><h1 style="font-size:32px;line-height:40px">Barbearia Exemplo</h1><span class="muted">Escolha o serviço, o barbeiro e o horário. Sem fila e sem troca de mensagens.</span>
+<button class="btn" data-go="phone">Entrar com celular</button><button class="btn ghost" data-act="google">Continuar com Google</button><button class="btn ghost" data-act="convidado">Continuar como convidado</button>
+<span class="muted">Primeiro acesso? O cadastro é feito na hora, sem senha.</span><button class="link" data-go="staff" style="align-self:flex-start">Sou da equipe da barbearia</button></div>`,
+phone:()=>`${back("welcome")}<h1>Qual é o seu celular?</h1><span class="muted">Enviamos um código por SMS ou WhatsApp. Não precisa de senha.</span><label class="f">Celular<input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(71) 90000-0000" value="${esc(S.fone)}"></label>${S.err?`<span class="err">${S.err}</span>`:""}<button class="btn" data-act="enviar">Enviar código</button>`,
+code:()=>`${back("phone")}<h1>Digite o código</h1><span class="muted">Enviado para ${esc(S.fone)}.</span><label class="f">Código de 6 dígitos<input id="cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>${S.err?`<span class="err">${S.err}</span>`:""}<div class="note">Demonstração: use 123456.</div><button class="btn" data-act="verificar">Entrar</button>`,
+nome:()=>`<h1>Como podemos te chamar?</h1><span class="muted">Falta só o seu nome para criar a conta.</span><label class="f">Nome<input id="nome" autocomplete="name"></label>${S.err?`<span class="err">${S.err}</span>`:""}<button class="btn" data-act="criar">Criar conta e entrar</button>`,
+staff:()=>`${back("welcome")}<h1>Acesso da equipe</h1><span class="muted">Área restrita para o dono e os barbeiros.</span><label class="f">E-mail<input id="em" type="email" autocomplete="username"></label><label class="f">Senha<input id="pw" type="password" autocomplete="current-password"></label>${S.err?`<span class="err">${S.err}</span>`:""}<button class="btn" data-act="staff">Entrar</button>
+<div class="note">Demonstração: toque para preencher.<div class="demo" style="margin-top:8px"><button class="btn sm ghost" data-demo="dono@barbeariaexemplo.com|dono123">Dono</button><button class="btn sm ghost" data-demo="barbeiro1@barbeariaexemplo.com|barbeiro123">Barbeiro 1</button><button class="btn sm ghost" data-demo="barbeiro2@barbeariaexemplo.com|barbeiro123">Barbeiro 2</button></div></div>`,
+home:()=>`<div class="hero"><h1>Olá${S.user.guest?"":", "+esc(S.user.nome.split(" ")[0])}</h1><span>Rua das Palmeiras, 120 · Seg a Sáb, 9h às 18h</span><button class="btn" data-go="servico">Agendar horário</button></div>${msg()}
+<h2>Serviços</h2>${SV.map(s=>`<div class="card"><div class="row"><h3>${s.n}</h3><b class="price">${R(s.p)}</b></div><span class="muted">${s.d}</span></div>`).join("")}
+${PL.on?`<div class="card" style="border:2px dashed var(--accent)"><h3>Plano da casa</h3><span>${PL.u} cortes por <b class="price">${R(PL.p)}</b> ao mês, no lugar de ${R(PL.u*SV[0].p)} avulsos.</span><button class="btn ghost" data-go="plano">${S.user.plan?"Ver meu plano":"Conhecer o plano"}</button></div>`:""}
+<h2>Equipe</h2>${PR.slice(1).map(p=>`<div class="card"><h3>${p.n}</h3><span class="muted">${p.i}</span></div>`).join("")}<div class="note">${pol()}</div>`,
+plano:()=>`${back("home")}<h1>Plano da casa</h1><div class="card"><b class="price" style="font:700 28px/34px Sora">${R(PL.p)} <span class="muted" style="font:400 14px Inter">/ mês</span></b><span>${PL.u} cortes por mês, válidos só nesta barbearia.</span><span class="muted">Os créditos não acumulam. Você cancela quando quiser, pelo próprio site.</span></div>
+${S.user.guest?`<div class="note">Para assinar, entre com o seu celular. Assim os créditos ficam guardados na sua conta.</div><button class="btn" data-act="sair">Entrar ou criar conta</button>`:S.user.plan?`<div class="banner">Plano ativo: ${S.user.credits} de ${PL.u} créditos restantes.</div><button class="btn ghost" data-act="cancelplano">Cancelar assinatura</button>`:`<button class="btn" data-act="assinar">Assinar por ${R(PL.p)}/mês</button><div class="note">Demonstração: nenhuma cobrança real é feita.</div>`}`,
+servico:()=>`${back("home")}<h1>O que vamos fazer?</h1><h3>Serviço</h3>${SV.map((s,i)=>`<button class="opt" aria-pressed="${S.svc===i}" data-svc="${i}"><span class="grow"><b>${s.n}</b><span class="muted">${s.d}</span></span><b class="price">${R(s.p)}</b></button>`).join("")}
+<h3>Profissional</h3>${PR.map((p,i)=>`<button class="opt" aria-pressed="${S.pro===(p.id||0)}" data-pro="${p.id||0}"><span class="grow"><b>${p.n}</b><span class="muted">${p.i}</span></span></button>`).join("")}<button class="btn" data-go="horario">Escolher horário</button>`,
+horario:()=>{const d=days[S.day].dt;return `${back("servico")}<h1>Quando?</h1>${msg()}<div class="chips">${days.map((x,i)=>`<button class="chip" aria-pressed="${S.day===i}" data-day="${i}">${x.lab}<br><span class="time" style="font-weight:400">${x.dt}</span></button>`).join("")}</div>
+<div class="slots">${TIMES.map(t=>`<button class="slot time" ${free(S.pro,d,t)?"":"disabled"} aria-pressed="${S.time===t}" data-time="${t}">${t}</button>`).join("")}</div><span class="muted">Horários riscados já estão ocupados.</span>
+<button class="btn" ${S.time?"":"disabled"} data-go="${S.user.fone?"pagar":"entrar"}">${S.time?"Continuar: "+dayTxt()+" às "+S.time:"Escolha um horário"}</button>`},
+entrar:()=>`${back("horario")}<h1>Quase lá</h1><span class="muted">Para confirmar como convidado, precisamos do seu nome e celular.</span><label class="f">Nome<input id="nome" autocomplete="name" value="${esc(S.user.nome||"")}"></label><label class="f">Celular<input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(71) 90000-0000" value="${esc(S.user.fone||"")}"></label>${S.err?`<span class="err">${S.err}</span>`:""}<button class="btn" data-act="convdados">Continuar para o pagamento</button>`,
+pagar:()=>{const v=SV[S.svc].p,cr=S.user.credits>0&&SV[S.svc].n==="Corte";if(S.met==="credito"&&!cr)S.met="pix";const o=(k,t,s)=>`<button class="opt" aria-pressed="${S.met===k}" data-met="${k}"><span class="grow"><b>${t}</b><span class="muted">${s}</span></span></button>`;
+return `${back("horario")}${hold()}<h1>Revisar e pagar</h1><div class="card"><b>${SV[S.svc].n}</b><span>${PR[S.pro].n}</span><span>${dayTxt()} às <span class="time">${S.time}</span></span><div class="row" style="border-top:1px solid var(--border);padding-top:8px;margin-top:6px"><b>Total</b><b class="price" style="font:700 20px/28px Sora">${R(S.met==="credito"?0:v)}</b></div></div>
+${cr?o("credito","Usar 1 crédito do plano","Você tem "+S.user.credits+" de "+PL.u):""}${o("pix","Pix","QR code ou copia e cola")}${o("cartao","Cartão","Os dados do cartão são digitados no ambiente seguro do pagamento")}
+<div class="note"><b>Cancelamento</b><br>${pol()}</div><button class="btn" data-act="pagar">${S.met==="credito"?"Confirmar com 1 crédito":"Pagar "+R(v)}</button>`},
+pix:()=>`${back("pagar")}${hold()}<h1>Pague com Pix</h1><div class="qr" role="img" aria-label="QR code de exemplo">${Array.from({length:169},(_,i)=>{const x=i%13,y=i/13|0,f=(x<4&&y<4)||(x>8&&y<4)||(x<4&&y>8);return `<i class="${f||((x*7+y*13+x*y)%3===0)?"k":""}"></i>`}).join("")}</div>
+<div class="card"><span class="muted">Pix copia e cola</span><code style="word-break:break-all;font-size:13px">00020126…barbeariaexemplo…6304ABCD</code><button class="btn ghost" data-act="copiar">Copiar código</button></div><span class="muted">Assim que o banco avisar o pagamento, o horário é confirmado.</span><button class="btn" data-act="simpix">Simular pagamento aprovado</button>`,
+ok:()=>{const a=S.last;return `<h1 class="ok" style="margin-top:32px">✓ Agendamento confirmado</h1><div class="card"><b>${a.svc} · ${PR[a.b].n}</b><span>${a.day} às <span class="time">${a.t}</span></span><span class="muted">${a.cr?"1 crédito do plano usado. Restam "+S.user.credits+".":"Pago: "+R(a.val)+" no "+a.pay}</span><span class="muted">Rua das Palmeiras, 120</span></div>
+${S.user.guest?`<div class="note">Você está como convidado. Crie uma conta para guardar o histórico e usar planos.</div>`:""}<button class="btn" data-go="agenda">Ver minha agenda</button><button class="btn ghost" data-go="home">Voltar ao início</button>`},
+agenda:()=>{const l=B.filter(r=>r.key===S.user.key);return `<h1>Minha agenda</h1>${msg()}${l.length?l.map(a=>`<div class="card"><div class="row"><b>${a.svc} · ${PR[a.b].n}</b>${stTag(a.st)}</div><span>${a.day} às <span class="time">${a.t}</span></span>${a.st==="Confirmado"?`<button class="btn ghost" data-cancel="${a.id}">Cancelar agendamento</button>`:""}</div>`).join(""):`<div class="note">Você ainda não tem agendamentos.</div><button class="btn" data-go="servico">Agendar horário</button>`}`},
+conta:()=>`<h1>Minha conta</h1><div class="card"><b>${S.user.guest?"Convidado":esc(S.user.nome)}</b><span class="muted">${esc(S.user.fone||"Sem celular cadastrado")}</span></div>${S.user.guest?`<div class="note">Como convidado, seu histórico não fica salvo. Entre com o celular para guardar agendamentos e assinar o plano.</div><button class="btn" data-act="sair">Entrar ou criar conta</button>`:`<div class="card"><b>Plano da casa</b><span class="muted">${S.user.plan?S.user.credits+" de "+PL.u+" créditos restantes":"Você ainda não tem um plano."}</span><button class="btn ghost" data-go="plano">${S.user.plan?"Gerenciar plano":"Conhecer o plano"}</button></div><button class="btn ghost" data-act="sair">Sair</button>`}`,
+"b-agenda":()=>`<h1>Agenda de hoje</h1><span class="muted">${days[0].lab}, ${days[0].dt}. Toque em um horário para ver as ações.</span>${msg()}${slotRows(S.user.b)}`,
+"b-ganhos":()=>{const l=B.filter(r=>r.b===S.user.b&&r.d===days[0].dt&&r.st==="Concluído"),t=l.reduce((s,x)=>s+x.val,0);return `<h1>Meus ganhos</h1><div class="kpis"><div class="card"><b>${l.length}</b><span class="muted">atendimentos</span></div><div class="card"><b class="price">${R(t*.5)}</b><span class="muted">comissão (50%, exemplo)</span></div></div>${l.length?l.map(x=>`<div class="card"><div class="row"><b><span class="time">${x.t}</span> · ${x.svc}</b><span class="price">${R(x.val)}</span></div><span class="muted">${esc(x.who)} · ${x.pay}</span></div>`).join(""):`<div class="note">Nenhum atendimento concluído hoje.</div>`}`},
+"d-visao":()=>{const L=B.filter(r=>r.d===days[0].dt&&act(r)),rec=L.filter(r=>r.st!=="Falta"),sum=m=>rec.filter(r=>r.pay.startsWith(m)).reduce((s,x)=>s+x.val,0);return `${tabs()}<h1>Visão geral</h1>${msg()}<div class="kpis"><div class="card"><b>${L.length}</b><span class="muted">agendados hoje</span></div><div class="card"><b class="price">${R(rec.reduce((s,x)=>s+x.val,0))}</b><span class="muted">receita</span></div><div class="card"><b>${L.filter(r=>r.st==="Falta").length}</b><span class="muted">faltas</span></div><div class="card"><b>${Math.round(L.length/(TIMES.length*2)*100)}%</b><span class="muted">ocupação</span></div></div>
+<div class="grid"><div class="card"><h3>Receita por forma de pagamento</h3><div class="row"><span>Pix</span><b class="price">${R(sum("Pix"))}</b></div><div class="row"><span>Cartão</span><b class="price">${R(sum("Cartão"))}</b></div><div class="row"><span>Crédito do plano</span><b class="price">${R(sum("Crédito"))}</b></div></div>
+<div class="card"><h3>Próximos atendimentos</h3>${L.filter(r=>r.st==="Confirmado").sort((a,b)=>a.t.localeCompare(b.t)).slice(0,5).map(r=>`<div class="row"><span><span class="time">${r.t}</span> · ${esc(r.who)}</span><span class="muted">${PR[r.b].n}</span></div>`).join("")||'<span class="muted">Nada pendente hoje.</span>'}</div></div>`},
+"d-agenda":()=>{const f=S.ftab,b=f==="Todos"?0:+f.slice(-1);const L=B.filter(r=>r.d===days[0].dt&&act(r)).sort((a,b)=>a.t.localeCompare(b.t));return `${tabs()}<h1>Agenda da equipe</h1>${msg()}<div class="chips">${["Todos","Barbeiro 1","Barbeiro 2"].map(n=>`<button class="chip" aria-pressed="${f===n}" data-ftab="${n}">${n}</button>`).join("")}</div>
+${b?`<div class="grid">${slotRows(b)}</div>`:`<div class="grid">${L.map(r=>`<div class="card"><button class="opt" style="border:0;padding:0;min-height:44px;background:none" data-open="r${r.id}"><span class="grow"><b><span class="time">${r.t}</span> · ${esc(r.who)}</b><span class="muted">${r.svc} · ${r.pay} · ${PR[r.b].n}</span></span>${stTag(r.st)}</button>${S.open==="r"+r.id?rowActs(r):""}</div>`).join("")||'<div class="note">Sem atendimentos hoje.</div>'}</div>`}`},
+"d-servicos":()=>`${tabs()}<h1>Serviços e preços</h1>${msg()}<div class="grid">${SV.map((s,i)=>`<div class="card"><h3>${s.n}</h3><span class="muted">${s.d}</span><label class="f">Preço (R$)<input type="number" min="0" step="1" value="${s.p}" data-price="${i}"></label></div>`).join("")}</div><div class="note">O preço novo aparece na hora no site dos clientes.</div>`,
+"d-equipe":()=>`${tabs()}<h1>Equipe</h1>${msg()}<div class="grid">${PR.slice(1).map(p=>`<div class="card"><h3>${p.n}</h3><span class="muted">${p.i}</span><span class="muted">${Object.keys(STAFF).find(k=>STAFF[k].b===p.id)}</span><span>${B.filter(r=>r.b===p.id&&r.d===days[0].dt&&act(r)).length} atendimentos hoje · Seg a Sáb, 9h às 18h</span></div>`).join("")}</div><button class="btn ghost" data-act="convidar">Convidar barbeiro</button>`,
+"d-plano":()=>`${tabs()}<h1>Plano para clientes</h1>${msg()}<div class="grid"><div class="card"><label class="row" style="font-weight:600">Oferecer o plano<input type="checkbox" ${PL.on?"checked":""} data-pl="on"></label><label class="f">Preço por mês (R$)<input type="number" min="0" value="${PL.p}" data-pl="p"></label><label class="f">Cortes por mês<input type="number" min="1" max="10" value="${PL.u}" data-pl="u"></label></div>
+<div class="card"><b>Como o cliente vê</b>${PL.on?`<h3>Plano da casa</h3><span>${PL.u} cortes por <b class="price">${R(PL.p)}</b> ao mês, no lugar de ${R(PL.u*SV[0].p)} avulsos.</span>`:'<span class="muted">O plano está desativado. Quem já assinou continua com os créditos.</span>'}</div></div>`,
+"d-pol":()=>{const s=(k,l,o)=>`<label class="f">${l}<select data-pol="${k}">${o.map(x=>`<option ${POLI[k]===x?"selected":""}>${x}</option>`).join("")}</select></label>`;return `${tabs()}<h1>Política de cancelamento</h1>${msg()}<div class="grid"><div class="card">${s("prazo","Prazo para cancelar",["2 horas","12 horas","24 horas"])}${s("reemb","Reembolso dentro do prazo",["100%","50%"])}${s("falta","Em caso de falta",["Sem reembolso","Reembolso de 50%"])}</div><div class="card"><b>Como o cliente vê</b><span class="muted">${pol()}</span></div></div><div class="note">Mudanças valem só para novos agendamentos.</div>`}
+};
+const tabs=()=>`<div class="chips" role="tablist">${[["d-visao","Visão geral"],["d-agenda","Agenda"],["d-servicos","Serviços"],["d-equipe","Equipe"],["d-plano","Plano"],["d-pol","Cancelamento"]].map(t=>`<button class="chip" role="tab" aria-pressed="${S.scr===t[0]}" data-go="${t[0]}">${t[1]}</button>`).join("")}</div>`;
+function render(){const r=S.role;$(".app").classList.toggle("wide",r==="dono");
+$("#top").innerHTML=r?`<div class="top"><b>${r==="cliente"?"Barbearia Exemplo":r==="dono"?"Painel do dono":esc(S.user.n)}</b><span class="muted">${r==="cliente"?(S.user.guest?"Convidado":esc(S.user.nome.split(" ")[0])):""}</span><button data-act="sair">${r==="cliente"&&S.user.guest?"Entrar":"Sair"}</button></div>`:"";
+$("#v").innerHTML=V[S.scr]();const nav=$("#nav");let items=[];
+if(r==="cliente"&&["home","agenda","conta"].includes(S.scr))items=[["home","Início"],["agenda","Agenda"],["conta","Conta"]];
+if(r==="barbeiro")items=[["b-agenda","Agenda"],["b-ganhos","Ganhos"]];
+nav.style.display=items.length?"grid":"none";nav.innerHTML=items.map(n=>`<button data-go="${n[0]}" ${S.scr===n[0]?'aria-current="page"':""}>${n[1]}</button>`).join("")}
+document.addEventListener("change",e=>{const d=e.target.dataset,v=e.target;
+if("price"in d){SV[+d.price].p=Math.max(0,+v.value||0);S.msg="Preço atualizado.";render()}
+if("pl"in d){if(d.pl==="on")PL.on=v.checked;else PL[d.pl]=Math.max(1,+v.value||1);S.msg="Plano atualizado.";render()}
+if("pol"in d){POLI[d.pol]=v.value;S.msg="Política atualizada.";render()}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+if(d.go)return go(d.go);
+if("svc"in d){S.svc=+d.svc;return render()}if("pro"in d){S.pro=+d.pro;S.time=null;return render()}
+if("day"in d){S.day=+d.day;S.time=null;return render()}if("time"in d){S.time=d.time;return render()}
+if("met"in d){S.met=d.met;return render()}
+if("open"in d){S.open=S.open===d.open?null:d.open;return render()}
+if("ftab"in d){S.ftab=d.ftab;S.open=null;return render()}
+if("demo"in d){const[a,b]=d.demo.split("|");$("#em").value=a;$("#pw").value=b;return}
+if("cancel"in d){const a=B.find(r=>r.id===+d.cancel);a.st="Cancelado";if(a.cr)S.user.credits++;return go("agenda",{msg:a.cr?"Agendamento cancelado. Seu crédito voltou ao plano.":"Agendamento cancelado dentro do prazo. Reembolso de "+R(a.val)+" (demonstração)."})}
+if("fin"in d){const[i,st]=d.fin.split("|"),k=B.findIndex(r=>r.id===+i);if(st==="del")B.splice(k,1);else B[k].st=st;S.open=null;S.msg=st==="Falta"?"Falta registrada.":st==="Concluído"?"Atendimento concluído.":st==="del"?"Horário liberado.":"Ação desfeita.";return render()}
+if("enc"in d||"blk"in d){const[b,tm]=(d.enc||d.blk).split("|");if("enc"in d)B.push(mk(+b,days[0].dt,tm,"Encaixe de balcão","Corte","Balcão",SV[0].p,"Confirmado"));else B.push(mk(+b,days[0].dt,tm,"","","",0,"Bloqueado"));S.open=null;S.msg="enc"in d?"Encaixe criado.":"Horário bloqueado.";return render()}
+const a=d.act;if(!a)return;
+if(a==="sair"){clearInterval(tick);Object.assign(S,{role:null,user:null,time:null,hold:0,fone:""});return go("welcome")}
+if(a==="google")return login("cliente",{nome:"Cliente Google",fone:"(71) 90000-0001",key:"g-google",plan:false,credits:0},"home");
+if(a==="convidado")return login("cliente",{guest:true,nome:"",fone:"",key:"guest-"+Date.now(),credits:0},"home");
+if(a==="enviar"){const f=$("#fone").value.trim();S.fone=f;if(f.replace(/\D/g,"").length<10)return go("phone",{fone:f,err:"Digite o celular com DDD."});return go("code",{fone:f})}
+if(a==="verificar"){if($("#cod").value.trim()!=="123456")return go("code",{err:"Código incorreto. Na demonstração, use 123456."});const k=S.fone.replace(/\D/g,"");return ACC[k]?login("cliente",ACC[k],"home"):go("nome")}
+if(a==="criar"){const n=$("#nome").value.trim();if(n.length<2)return go("nome",{err:"Digite o seu nome."});const k=S.fone.replace(/\D/g,"");ACC[k]={nome:n,fone:S.fone,key:k,plan:false,credits:0};return login("cliente",ACC[k],"home")}
+if(a==="staff"){const u=STAFF[$("#em").value.trim().toLowerCase()];if(!u||u.pw!==$("#pw").value)return go("staff",{err:"E-mail ou senha incorretos."});return login(u.role,u,u.role==="dono"?"d-visao":"b-agenda")}
+if(a==="convdados"){const n=$("#nome").value.trim(),f=$("#fone").value.trim();if(n.length<2||f.replace(/\D/g,"").length<10)return go("entrar",{err:"Preencha o nome e o celular com DDD."});S.user.nome=n;S.user.fone=f;return go("pagar")}
+if(a==="assinar"){S.user.plan=true;S.user.credits=PL.u;return go("plano")}
+if(a==="cancelplano"){S.user.plan=false;S.user.credits=0;return go("home",{msg:"Assinatura cancelada."})}
+if(a==="pagar"){if(S.met==="credito")return confirmar("Crédito do plano",0,true);if(S.met==="pix")return go("pix");return confirmar("Cartão",SV[S.svc].p,false)}
+if(a==="simpix")return confirmar("Pix",SV[S.svc].p,false);
+if(a==="copiar"){t.textContent="Código copiado (exemplo)";return}
+if(a==="convidar"){S.msg="Convite enviado por e-mail (demonstração).";return render()}
+});
+render();
+</script>
+</body>
+</html>
